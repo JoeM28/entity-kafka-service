@@ -1,0 +1,50 @@
+spring:
+  kafka:
+    bootstrap-servers: ${SPRING_KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    consumer:
+      group-id: entity-kafka-email-group
+      auto-offset-reset: earliest          # read from the beginning when no committed offset exists
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.ByteArrayDeserializer
+
+  # Gmail SMTP — requires a Google App Password (not your account password).
+  # Generate one at: Google Account → Security → 2-Step Verification → App passwords
+  # Pass via MAIL_USERNAME / MAIL_PASSWORD env vars (set in .env or docker-compose environment).
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: ${MAIL_USERNAME}
+    password: ${MAIL_PASSWORD}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+
+logging:
+  level:
+    root: INFO
+    com.company.kafkaservice: DEBUG
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: always
+
+server:
+  port: 8082
+
+# Kafka topic published to by the Couchbase source connector
+kafka:
+  topic:
+    account: entity.accounts
+
+# Email recipient
+email:
+  to: mohanbellam12345@gmail.com
+  from: ${MAIL_USERNAME}
